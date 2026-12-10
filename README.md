@@ -104,3 +104,12 @@ Covers: verified FAQ citation, end-to-end booking + staff confirmation, mid-book
 - **Swap Business Knowledge**: Replace `data/faq.md` (`## ` sections), `BUSINESS_NAME`, and `BUSINESS_PHONE` in `.env`.
 - **Scale Beyond Small FAQs**: For knowledge bases exceeding ~30 sections, add embedding-based vector retrieval (SQLite-vec / pgvector).
 - **Calendar & TLS**: Connect confirmed bookings directly to **Google Calendar / Calendly / Cal.com**, and always serve `/staff` behind **HTTPS** (e.g. Caddy, Nginx, or Render TLS) so HTTP Basic Auth credentials are encrypted in transit (or add OAuth/SSO at the reverse proxy for multi-user teams).
+
+---
+
+## Related Portfolio Projects
+
+Part of **[AI Automation & Agent Engineering — Portfolio Demos](https://github.com/wruistar/ai-automation-agent-portfolio)**:
+- **A. [Inquiry Triage & Approval Agent (n8n)](https://github.com/wruistar/inquiry-triage-n8n)** — Multi-channel lead/support triage with mandatory Slack human approval gate
+- **B. Support & Booking Agent** *(this repo)*
+- **C. [Invoice & Receipt Extraction Pipeline](https://github.com/wruistar/invoice-extraction)** — Vision LLM extraction with deterministic financial audit checks & HTML review dashboard
