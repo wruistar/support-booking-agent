@@ -2,6 +2,8 @@
 
 **A 24/7 AI receptionist for clinics and local service businesses that answers strictly from your verified FAQ, guides appointment requests step-by-step, and escalates uncertain questions to human staff—with zero external Python dependencies.**
 
+https://github.com/user-attachments/assets/00d0736d-e22c-48e1-86be-7e26b2ed1057
+
 ![Architecture](docs/architecture.png)
 
 | Capability | Implementation |
