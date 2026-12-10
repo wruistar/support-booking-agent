@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Operations Dashboard — Support &amp; Booking Agent</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --brand: #0f766e;
+    --emerald: #059669;
+    --amber: #d97706;
+    --rose: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .topbar {
+    background: #0f172a; color: #fff; padding: 15px 32px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .topbar h1 { margin: 0; font-size: 17px; }
+  .topbar p { margin: 2px 0 0; font-size: 12px; color: #94a3b8; }
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+  .pill {
+    font-size: 11.5px; padding: 5px 10px; border-radius: 999px;
+    background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+  }
+  .link-btn {
+    color: #fff; text-decoration: none; background: var(--brand);
+    padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 24px 32px 48px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; box-shadow: 0 1px 3px rgba(15,23,42,.04);
+  }
+  .kpi .label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 26px; font-weight: 800; margin-top: 6px; }
+  .kpi .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    margin-bottom: 22px; overflow: hidden; box-shadow: 0 2px 8px rgba(15,23,42,.04);
+  }
+  .card-hd {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; background: #f8fafc;
+  }
+  .card-hd h2 { margin: 0; font-size: 15px; }
+  .card-hd span { font-size: 12px; color: var(--muted); }
+
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 12px 16px; text-align: left; font-size: 13.5px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #fcfdff; font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: #f8fafc; }
+
+  .badge {
+    display: inline-block; font-size: 11.5px; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .st-pending_confirmation, .st-open { background: #fef3c7; color: #92400e; }
+  .st-confirmed, .st-resolved { background: #dcfce7; color: #166534; }
+  .st-cancelled { background: #fee2e2; color: #991b1b; }
+  .ch-web { background: #e0f2fe; color: #075985; }
+  .ch-telegram { background: #ede9fe; color: #5b21b6; }
+  .reason { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; background: #f1f5f9; padding: 2px 7px; border-radius: 6px; color: #334155; }
+
+  .btn-sm {
+    border: 1px solid #cbd5e1; background: #fff; color: #1e293b;
+    padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    cursor: pointer; margin-right: 5px;
+  }
+  .btn-sm:hover { background: #f1f5f9; }
+  .btn-ok { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+  .btn-ok:hover { background: #047857; }
+  .btn-danger { color: var(--rose); border-color: #fecaca; }
+  .btn-danger:hover { background: #fef2f2; }
+
+  /* Transcript drawer modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15,23,42,.48);
+    display: none; align-items: center; justify-content: flex-end; z-index: 50;
+  }
+  .modal-bg.open { display: flex; }
+  .drawer {
+    width: 480px; max-width: 94vw; height: 100vh; background: #fff;
+    display: flex; flex-direction: column; box-shadow: -12px 0 32px rgba(15,23,42,.2);
+  }
+  .drawer-hd {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .drawer-hd h3 { margin: 0; font-size: 15px; }
+  .drawer-bd { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; background: #f8fafc; }
+  .t-msg { padding: 10px 13px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; max-width: 88%; }
+  .t-user { align-self: flex-end; background: var(--brand); color: #fff; }
+  .t-bot { align-self: flex-start; background: #fff; border: 1px solid var(--border); }
+  .t-meta { font-size: 11px; color: var(--muted); margin-top: 5px; }
+  .empty { text-align: center; padding: 28px; color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Staff Operations Dashboard</h1>
+      <p>Bright Smile Dental Clinic · Review appointment requests, resolve escalations &amp; inspect full chat transcripts</p>
+    </div>
+    <div class="top-actions">
+      <span class="pill">Protected · HTTP Basic Auth</span>
+      <a class="link-btn" href="/">← Public Chat Preview</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis">
+      <div class="kpi"><div class="label">Pending Bookings</div><div class="val" id="kPending" style="color:var(--amber)">0</div><div class="sub">Awaiting front-desk confirmation</div></div>
+      <div class="kpi"><div class="label">Confirmed Bookings</div><div class="val" id="kConfirmed" style="color:var(--emerald)">0</div><div class="sub">Verified by clinic staff</div></div>
+      <div class="kpi"><div class="label">Open Human Handoffs</div><div class="val" id="kOpenH" style="color:var(--rose)">0</div><div class="sub">Out-of-scope or low-confidence</div></div>
+      <div class="kpi"><div class="label">Resolved Handoffs</div><div class="val" id="kResH" style="color:var(--brand)">0</div><div class="sub">Closed by support team</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <h2>Appointment Requests</h2>
+        <span>Collected step-by-step via Web Chat &amp; Telegram</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Channel</th><th>Visitor</th><th>Contact</th><th>Service</th><th>Preferred Time</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="bookingsBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <h2>Human Handoff Queue</h2>
+        <span>Triggered when answer is not in FAQ, confidence &lt; threshold, or visitor requests a person</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Channel</th><th>Trigger Reason</th><th>Visitor Message</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="handoffsBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="modal-bg" id="modalBg">
+    <div class="drawer">
+      <div class="drawer-hd">
+        <h3 id="drawerTitle">Conversation Transcript</h3>
+        <button class="btn-sm" onclick="closeDrawer()">Close ✕</button>
+      </div>
+      <div class="drawer-bd" id="drawerBody"></div>
+    </div>
+  </div>
+
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function setBookingStatus(id, status) {
+  await fetch(`/api/bookings/${id}/status`, {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ status })
+  });
+  await load();
+}
+
+async function setHandoffStatus(id, status) {
+  await fetch(`/api/handoffs/${id}/status`, {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ status })
+  });
+  await load();
+}
+
+async function openTranscript(sessionId, title) {
+  document.getElementById('drawerTitle').textContent = title + ' (' + sessionId + ')';
+  const msgs = await (await fetch(`/api/sessions/${encodeURIComponent(sessionId)}/messages`)).json();
+  document.getElementById('drawerBody').innerHTML = msgs.length ? msgs.map(m => `
+    <div class="t-msg ${m.role === 'user' ? 't-user' : 't-bot'}">
+      <div>${esc(m.text)}</div>
+      ${m.role === 'assistant' && m.meta ? `<div class="t-meta">intent: ${esc(m.meta.intent || '')}${m.meta.sources && m.meta.sources.length ? ' · sources: ' + esc(m.meta.sources.join(', ')) : ''}${m.meta.handoff_reason ? ' · reason: ' + esc(m.meta.handoff_reason) : ''}</div>` : ''}
+    </div>`).join('') : '<div class="empty">No messages recorded for this session.</div>';
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function closeDrawer() { document.getElementById('modalBg').classList.remove('open'); }
+document.getElementById('modalBg').addEventListener('click', e => { if (e.target.id === 'modalBg') closeDrawer(); });
+
+async function load() {
+  const [b, h] = await Promise.all([
+    fetch('/api/bookings').then(r => r.json()),
+    fetch('/api/handoffs').then(r => r.json())
+  ]);
+  document.getElementById('kPending').textContent = b.filter(x => x.status === 'pending_confirmation').length;
+  document.getElementById('kConfirmed').textContent = b.filter(x => x.status === 'confirmed').length;
+  document.getElementById('kOpenH').textContent = h.filter(x => x.status === 'open').length;
+  document.getElementById('kResH').textContent = h.filter(x => x.status === 'resolved').length;
+
+  document.getElementById('bookingsBody').innerHTML = b.length ? b.map(r => `
+    <tr>
+      <td><strong>#${r.id}</strong></td>
+      <td><span class="badge ch-${esc(r.channel)}">${esc(r.channel)}</span></td>
+      <td><strong>${esc(r.name)}</strong></td>
+      <td>${esc(r.contact)}</td>
+      <td>${esc(r.service)}</td>
+      <td>${esc(r.preferred_time)}</td>
+      <td><span class="badge st-${esc(r.status)}">${esc(r.status.replace('_', ' '))}</span></td>
+      <td style="white-space:nowrap">
+        ${r.status === 'pending_confirmation' ? `
+          <button class="btn-sm btn-ok" onclick="setBookingStatus(${r.id},'confirmed')">Confirm</button>
+          <button class="btn-sm btn-danger" onclick="setBookingStatus(${r.id},'cancelled')">Cancel</button>` : ''}
+        <button class="btn-sm" onclick="openTranscript('${esc(r.session_id)}','Booking #${r.id}')">Transcript</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="8" class="empty">No booking requests yet. Try booking in the Web Chat!</td></tr>';
+
+  document.getElementById('handoffsBody').innerHTML = h.length ? h.map(r => `
+    <tr>
+      <td><strong>#${r.id}</strong></td>
+      <td><span class="badge ch-${esc(r.channel)}">${esc(r.channel)}</span></td>
+      <td><span class="reason">${esc(r.reason)}</span></td>
+      <td>${esc(r.last_user_message)}</td>
+      <td><span class="badge st-${esc(r.status)}">${esc(r.status)}</span></td>
+      <td style="white-space:nowrap">
+        ${r.status === 'open' ? `<button class="btn-sm btn-ok" onclick="setHandoffStatus(${r.id},'resolved')">Mark Resolved</button>` : ''}
+        <button class="btn-sm" onclick="openTranscript('${esc(r.session_id)}','Handoff #${r.id}')">Transcript</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="6" class="empty">No human handoffs recorded yet.</td></tr>';
+}
+
+load();
+setInterval(load, 4000);
+</script>
+</body>
+</html>

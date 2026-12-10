@@ -1,0 +1,26 @@
+{
+  "bookings": [
+    {
+      "id": 1,
+      "session_id": "web-x4tot1cf",
+      "channel": "web",
+      "name": "Laura Gomez",
+      "contact": "laura@example.com",
+      "service": "whitening",
+      "preferred_time": "Saturday morning",
+      "status": "pending_confirmation",
+      "created_at": "2026-12-09T06:16:20+00:00"
+    }
+  ],
+  "handoffs": [
+    {
+      "id": 1,
+      "session_id": "web-x4tot1cf",
+      "channel": "web",
+      "reason": "not_in_faq",
+      "last_user_message": "Do you do braces for adults with payment plans?",
+      "status": "open",
+      "created_at": "2026-12-09T06:16:24+00:00"
+    }
+  ]
+}

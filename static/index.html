@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bright Smile Dental Clinic — AI Support &amp; Booking Assistant</title>
+<style>
+  :root {
+    --brand: #0f766e;
+    --brand-dark: #115e59;
+    --brand-soft: #ccfbf1;
+    --bg: #f1f5f9;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .page { display: flex; height: 100vh; overflow: hidden; }
+
+  /* Left: Clinic Showcase + Live Guardrail Inspector */
+  .hero {
+    flex: 1;
+    overflow-y: auto;
+    padding: 36px 48px;
+    background: linear-gradient(145deg, #0d5c57 0%, #0f766e 48%, #134e4a 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .clinic-brand { display: flex; align-items: center; gap: 12px; }
+  .clinic-mark {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+    display: grid; place-items: center; font-weight: 800; font-size: 16px;
+  }
+  .clinic-brand strong { display: block; font-size: 16px; }
+  .clinic-brand small { opacity: .82; font-size: 12px; }
+  .staff-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.14); color: #fff; text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.28); border-radius: 999px;
+    padding: 8px 15px; font-size: 13px; font-weight: 600; transition: background .15s;
+  }
+  .staff-link:hover { background: rgba(255,255,255,0.24); }
+
+  .hero-main h1 { font-size: 36px; line-height: 1.15; margin: 8px 0 12px; letter-spacing: -0.02em; }
+  .hero-main p { font-size: 15.5px; line-height: 1.6; max-width: 580px; opacity: .92; margin: 0 0 22px; }
+
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 680px; margin-bottom: 22px; }
+  .info-card {
+    background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 12px; padding: 14px; backdrop-filter: blur(6px);
+  }
+  .info-card .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; opacity: .78; }
+  .info-card .v { font-size: 14px; font-weight: 600; margin-top: 4px; }
+
+  .inspector {
+    max-width: 680px;
+    background: rgba(15, 23, 42, 0.56);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .inspector-hd {
+    padding: 10px 16px;
+    background: rgba(15, 23, 42, 0.4);
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 600;
+  }
+  .inspector-hd .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; display: inline-block; margin-right: 6px; }
+  .inspector-bd { padding: 14px 16px; font-size: 12.5px; }
+  .insp-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .insp-pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: rgba(255,255,255,0.12); color: #e2e8f0;
+  }
+  .insp-pill.ok { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+  .insp-pill.warn { background: rgba(245,158,11,0.25); color: #fde68a; }
+  .insp-quote {
+    background: rgba(15,23,42,0.45); border-left: 3px solid #2dd4bf;
+    padding: 9px 12px; border-radius: 0 8px 8px 0; color: #cbd5e1; font-size: 12px; line-height: 1.5;
+  }
+
+  .hero-foot { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; opacity: .82; }
+
+  /* Right: Live Chat Widget */
+  .chat {
+    width: 455px;
+    flex: none;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-left: 1px solid var(--border);
+    box-shadow: -10px 0 32px rgba(15, 23, 42, .12);
+  }
+  .chat header {
+    padding: 15px 18px;
+    background: var(--brand);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex: none;
+  }
+  .chat-hd-left { display: flex; align-items: center; gap: 11px; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: #fff; color: var(--brand);
+    display: grid; place-items: center; font-weight: 800; font-size: 14px;
+  }
+  .chat header small { display: block; opacity: .88; font-size: 12px; }
+  .btn-reset {
+    background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.26);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.26); }
+
+  .messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f8fafc;
+  }
+  .msg {
+    max-width: 85%;
+    padding: 11px 14px;
+    border-radius: 16px;
+    line-height: 1.48;
+    white-space: pre-wrap;
+    font-size: 14.5px;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+  .bot { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .user { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 8px; padding: 3px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; background: #f1f5f9; color: #475569;
+  }
+  .tag.handoff { background: #fef3c7; color: #92400e; }
+  .tag.booking { background: #dcfce7; color: #166534; }
+  .tag.source { background: #e0f2fe; color: #075985; cursor: pointer; }
+
+  .quick {
+    display: flex; gap: 7px; flex-wrap: wrap;
+    padding: 10px 14px; border-top: 1px solid var(--border); background: #fff;
+  }
+  .quick button {
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+    border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all .15s;
+  }
+  .quick button:hover { border-color: var(--brand); color: var(--brand); background: #f0fdfa; }
+
+  form { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--border); background: #fff; }
+  input {
+    flex: 1; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 11px; font-size: 14.5px;
+  }
+  input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15,118,110,.12); }
+  form button {
+    background: var(--brand); color: #fff; border: 0; border-radius: 11px;
+    padding: 0 18px; font-size: 14.5px; font-weight: 600; cursor: pointer;
+  }
+  form button:hover { background: var(--brand-dark); }
+
+  @media (max-width: 980px) { .hero { display: none; } .chat { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="hero">
+    <div>
+      <div class="hero-top">
+        <div class="clinic-brand">
+          <div class="clinic-mark">BS</div>
+          <div>
+            <strong id="bizName">Bright Smile Dental Clinic</strong>
+            <small>120 Example Street, Suite 4 · Springfield</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-main" style="margin-top:26px">
+        <h1>24/7 AI Receptionist with Strict Guardrails</h1>
+        <p>Answers visitor questions strictly from your clinic's FAQ with source citations, guides appointment requests step-by-step, and escalates uncertain or out-of-scope questions to staff — never inventing prices or medical advice.</p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card"><div class="k">Opening Hours</div><div class="v">Mon–Fri 8am–6pm<br>Sat 9am–1pm</div></div>
+        <div class="info-card"><div class="k">Core Services</div><div class="v">Cleanings, Fillings,<br>Whitening &amp; Implants</div></div>
+        <div class="info-card"><div class="k">Front Desk</div><div class="v" id="bizPhone">(555) 010-2030</div></div>
+      </div>
+
+      <div class="inspector">
+        <div class="inspector-hd">
+          <span><span class="dot"></span>Live Agent Guardrail Inspector</span>
+          <span id="llmBadge" style="opacity:.8">Loading…</span>
+        </div>
+        <div class="inspector-bd" id="inspectorBody">
+          <div class="insp-row">
+            <span class="insp-pill ok">FAQ Grounding: Enforced</span>
+            <span class="insp-pill">Hallucination Guard: Source ID Required</span>
+            <span class="insp-pill">Graceful Degradation: Active</span>
+          </div>
+          <div class="insp-quote">Send a message in the chat widget on the right to inspect real-time intent routing, confidence scoring, FAQ citations, and automatic human handoff triggers.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-foot">
+      <span>✓ Zero-dependency Python stdlib</span>
+      <span>✓ Web Widget + Telegram Bot</span>
+      <span>✓ SQLite Persistence &amp; Per-Session Locks</span>
+    </div>
+  </section>
+
+  <aside class="chat" aria-label="Chat">
+    <header>
+      <div class="chat-hd-left">
+        <div class="avatar">BS</div>
+        <div>
+          <strong>Bright Smile Assistant</strong>
+          <small>Online · Verified FAQ &amp; Booking</small>
+        </div>
+      </div>
+      <button class="btn-reset" id="newChatBtn" title="Start a fresh session">New Chat</button>
+    </header>
+    <div class="messages" id="messages"></div>
+    <div class="quick">
+      <button data-q="What are your opening hours?">Opening hours</button>
+      <button data-q="I'd like to book an appointment">Book appointment</button>
+      <button data-q="Do you accept insurance?">Insurance</button>
+      <button data-q="Do you offer adult braces with monthly payment plans?">Out-of-scope test</button>
+      <button data-q="Can I talk to a human?">Talk to a human</button>
+    </div>
+    <form id="form">
+      <input id="input" autocomplete="off" placeholder="Ask about hours, services, or say 'book'…" aria-label="Message">
+      <button type="submit">Send</button>
+    </form>
+  </aside>
+</div>
+
+<script>
+const messagesEl = document.getElementById('messages');
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+const inspectorEl = document.getElementById('inspectorBody');
+let faqIndex = {};
+let sessionId = localStorage.getItem('sba_session') || ('web-' + Math.random().toString(36).slice(2, 10));
+localStorage.setItem('sba_session', sessionId);
+
+async function init() {
+  try {
+    const [cfg, faqs] = await Promise.all([
+      fetch('/api/config').then(r => r.json()),
+      fetch('/api/faq').then(r => r.json())
+    ]);
+    document.getElementById('bizName').textContent = cfg.business_name;
+    document.getElementById('bizPhone').textContent = cfg.business_phone;
+    document.getElementById('llmBadge').textContent = `Engine: ${cfg.llm_mode} · ${cfg.faq_count} FAQ sections`;
+    faqs.forEach(s => { faqIndex[s.id] = s; });
+  } catch (_) {}
+}
+
+function addMsg(text, who, tag) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  const body = document.createElement('div');
+  body.textContent = text;
+  d.appendChild(body);
+  if (tag) {
+    const t = document.createElement('span');
+    t.className = 'tag ' + (tag.cls || '');
+    t.textContent = tag.text;
+    if (tag.onClick) t.addEventListener('click', tag.onClick);
+    d.appendChild(t);
+  }
+  messagesEl.appendChild(d);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  return d;
+}
+
+function updateInspector(data) {
+  const meta = data.meta || {};
+  const conf = meta.confidence !== undefined ? Number(meta.confidence).toFixed(2) : '—';
+  const pills = [
+    `<span class="insp-pill ok">intent: ${data.intent}</span>`,
+    `<span class="insp-pill">confidence: ${conf}</span>`,
+  ];
+  if (data.handoff) {
+    pills.push(`<span class="insp-pill warn">handoff: ${meta.handoff_reason || 'triggered'}</span>`);
+  } else if (data.booking_id) {
+    pills.push(`<span class="insp-pill ok">booking #${data.booking_id} saved</span>`);
+  } else if (data.sources && data.sources.length) {
+    pills.push(`<span class="insp-pill ok">cited: ${data.sources.join(', ')}</span>`);
+  }
+  let detail = 'Waiting for next turn…';
+  if (data.sources && data.sources.length && faqIndex[data.sources[0]]) {
+    const src = faqIndex[data.sources[0]];
+    detail = `<strong>Verified FAQ Source (${src.id} — ${src.title}):</strong><br>${src.content}`;
+  } else if (data.handoff) {
+    detail = `<strong>Guardrail triggered (${meta.handoff_reason || 'handoff'}):</strong> Ticket logged in Staff Dashboard so no unverified promise is given.`;
+  } else if (data.booking_id) {
+    detail = `<strong>Booking #${data.booking_id} recorded:</strong> Stored as <code>pending_confirmation</code> in SQLite and visible immediately in Staff Dashboard.`;
+  } else if (data.intent === 'booking') {
+    detail = `<strong>Structured intake active:</strong> Collecting name, contact, service, and preferred time step-by-step (type "cancel" anytime to exit).`;
+  }
+  inspectorEl.innerHTML = `<div class="insp-row">${pills.join('')}</div><div class="insp-quote">${detail}</div>`;
+}
+
+function greet() {
+  messagesEl.innerHTML = '';
+  addMsg("Hi! I'm the Bright Smile virtual assistant. Ask me about opening hours, services, or insurance — or say \"book an appointment\".", 'bot');
+}
+
+async function send(text) {
+  if (!text.trim()) return;
+  addMsg(text, 'user');
+  input.value = '';
+  const typing = addMsg('Thinking…', 'bot');
+  try {
+    const r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: sessionId, message: text })
+    });
+    const data = await r.json();
+    typing.remove();
+    let tag = null;
+    if (data.handoff) {
+      tag = { text: '↪ Escalated to human staff', cls: 'handoff' };
+    } else if (data.booking_id) {
+      tag = { text: '✓ Booking request #' + data.booking_id + ' saved', cls: 'booking' };
+    } else if (data.sources && data.sources.length) {
+      const titles = (data.meta && data.meta.source_titles) || {};
+      const label = data.sources.map(id => titles[id] ? `${id} · ${titles[id]}` : id).join(', ');
+      tag = { text: 'Source: ' + label, cls: 'source', onClick: () => updateInspector(data) };
+    }
+    addMsg(data.reply, 'bot', tag);
+    updateInspector(data);
+  } catch (e) {
+    typing.remove();
+    addMsg('Sorry, the chat is temporarily unavailable. Please call (555) 010-2030.', 'bot');
+  }
+}
+
+document.getElementById('newChatBtn').addEventListener('click', () => {
+  sessionId = 'web-' + Math.random().toString(36).slice(2, 10);
+  localStorage.setItem('sba_session', sessionId);
+  greet();
+});
+
+form.addEventListener('submit', e => { e.preventDefault(); send(input.value); });
+document.querySelectorAll('.quick button').forEach(b => b.addEventListener('click', () => send(b.dataset.q)));
+
+init();
+greet();
+</script>
+</body>
+</html>

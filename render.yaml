@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: support-booking-agent
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 8080
+      - key: LLM_MODE
+        value: openai
+      - key: LLM_BASE_URL
+        value: https://api.openai.com/v1
+      - key: LLM_MODEL
+        value: gpt-4o-mini
+      - key: LLM_API_KEY
+        sync: false
+      - key: STAFF_USERNAME
+        value: staff
+      - key: STAFF_PASSWORD
+        generateValue: true
+      - key: BUSINESS_NAME
+        value: Bright Smile Dental Clinic
+      - key: BUSINESS_PHONE
+        value: (555) 010-2030
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false

@@ -1,0 +1,28 @@
+flowchart LR
+    subgraph Channels
+        W["Web chat widget<br/>(static/index.html)"]
+        T["Telegram bot<br/>(optional, long polling)"]
+    end
+    W -- "POST /api/chat" --> S["HTTP server<br/>(Python stdlib)"]
+    T -- "getUpdates" --> TG["Telegram adapter"]
+    S --> A
+    TG --> A
+
+    subgraph Core["Agent core (app/agent.py)"]
+        A["Session manager<br/>per-session lock"] --> R["Retriever<br/>FAQ sections from data/faq.md"]
+        R --> L["LLM<br/>OpenAI-compatible endpoint<br/>or offline mock"]
+        L --> D{"Intent & confidence"}
+        D -- "faq / smalltalk<br/>confidence ≥ threshold<br/>+ valid FAQ source" --> ANS["Grounded answer"]
+        D -- "booking" --> B["Booking intake<br/>collect name, contact,<br/>service, preferred time"]
+        D -- "unknown / low confidence /<br/>asks for human / LLM error" --> H["Human handoff"]
+    end
+
+    B -- "all fields collected" --> DB[("SQLite<br/>sessions · messages<br/>bookings · handoffs")]
+    H --> DB
+    A --> DB
+    DB --> ST["Staff view /staff<br/>booking requests & handoffs"]
+
+    classDef ext fill:#e6f0ff,stroke:#3b6fd8;
+    classDef human fill:#fff4d6,stroke:#d99a00,stroke-width:2px;
+    class L ext;
+    class H human;
